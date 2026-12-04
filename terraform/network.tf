@@ -1,5 +1,11 @@
+# fijo la az para que el plan no cambie si aws anade zonas nuevas
 data "aws_availability_zones" "available" {
   state = "available"
+
+  filter {
+    name   = "zone-name"
+    values = ["${var.aws_region}a"]
+  }
 }
 
 resource "aws_vpc" "main" {

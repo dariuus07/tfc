@@ -59,6 +59,7 @@ resource "aws_vpc_security_group_egress_rule" "manager_https" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "victim_http_attacker" {
+  #checkov:skip=CKV_AWS_260:el origen es el sg de la atacante, checkov no lee referenced_security_group_id
   security_group_id            = aws_security_group.victim.id
   description                  = "web desde la atacante"
   ip_protocol                  = "tcp"
