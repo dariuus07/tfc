@@ -58,3 +58,20 @@ resource "aws_route_table_association" "public" {
   subnet_id      = aws_subnet.public.id
   route_table_id = aws_route_table.public.id
 }
+
+# ips fijas para que las reglas no cambien al parar y arrancar las instancias
+resource "aws_eip" "victim" {
+  domain = "vpc"
+
+  tags = {
+    Name = "${var.project_name}-victima-ip"
+  }
+}
+
+resource "aws_eip" "attacker" {
+  domain = "vpc"
+
+  tags = {
+    Name = "${var.project_name}-atacante-ip"
+  }
+}
