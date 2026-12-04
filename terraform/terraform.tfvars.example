@@ -1,6 +1,4 @@
-admin_cidr = "203.0.113.10/32"
-
-# opcionales, estos son los valores por defecto
+# todo es opcional, estos son los valores por defecto
 # aws_region         = "eu-west-1"
 # project_name       = "tfc"
 # vpc_cidr           = "10.0.0.0/16"

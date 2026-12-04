@@ -36,13 +36,3 @@ variable "public_subnet_cidr" {
     error_message = "public_subnet_cidr no es un cidr valido."
   }
 }
-
-variable "admin_cidr" {
-  description = "mi ip publica en /32, la unica que entra al dashboard y a la web"
-  type        = string
-
-  validation {
-    condition     = can(cidrhost(var.admin_cidr, 0)) && endswith(var.admin_cidr, "/32")
-    error_message = "admin_cidr tiene que ser una ip en /32."
-  }
-}
