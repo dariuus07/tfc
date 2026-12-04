@@ -30,15 +30,7 @@ resource "aws_security_group" "attacker" {
 
 # reglas sueltas para que manager y victima se puedan referenciar sin ciclo
 # no hay ssh en ningun sg, se entra por session manager
-
-resource "aws_vpc_security_group_ingress_rule" "manager_dashboard" {
-  security_group_id = aws_security_group.manager.id
-  description       = "dashboard de wazuh desde mi ip"
-  ip_protocol       = "tcp"
-  from_port         = 443
-  to_port           = 443
-  cidr_ipv4         = var.admin_cidr
-}
+# el manager no tiene entrada desde internet, al dashboard llego por un tunel de session manager
 
 resource "aws_vpc_security_group_ingress_rule" "manager_agent" {
   security_group_id            = aws_security_group.manager.id
