@@ -28,7 +28,7 @@ resource "aws_security_group" "attacker" {
   }
 }
 
-# reglas sueltas para que manager y victima se puedan referenciar sin ciclo
+# reglas sueltas para que los sg se puedan referenciar sin ciclo
 # no hay ssh en ningun sg, se entra por session manager
 # el manager no tiene entrada desde internet, al dashboard llego por un tunel de session manager
 
@@ -50,28 +50,19 @@ resource "aws_vpc_security_group_egress_rule" "manager_https" {
   cidr_ipv4         = "0.0.0.0/0"
 }
 
-resource "aws_vpc_security_group_ingress_rule" "victim_http_attacker" {
-  #checkov:skip=CKV_AWS_260:el origen es el sg de la atacante, checkov no lee referenced_security_group_id
-  security_group_id            = aws_security_group.victim.id
-  description                  = "web desde la atacante"
-  ip_protocol                  = "tcp"
-  from_port                    = 80
-  to_port                      = 80
-  referenced_security_group_id = aws_security_group.attacker.id
-}
-
-# la victima solo acepta mi ip y no 0.0.0.0/0. es una web vulnerable a
-# proposito (lfi, xss, sqli) y abierta a internet la encontrarian escaneres
-# automaticos en minutos y la comprometerian de verdad, ademas el ruido ajeno
-# ensuciaria las medidas. sigue siendo realista: mi trafico entra por internet,
-# pasa por el igw y llega a la ip publica de la victima como el de un atacante
-resource "aws_vpc_security_group_ingress_rule" "victim_http_admin" {
+# la victima solo acepta la ip publica de la atacante y no 0.0.0.0/0. es una web
+# vulnerable a proposito (lfi, xss, sqli) y abierta a internet la encontrarian
+# escaneres automaticos en minutos y la comprometerian de verdad, ademas el ruido
+# ajeno ensuciaria las medidas. sigue siendo realista: el ataque va a la ip publica,
+# pasa por el igw y llega a la victima como el de un atacante de internet.
+# yo veo la web por un tunel de session manager, asi mi trafico no se mezcla
+resource "aws_vpc_security_group_ingress_rule" "victim_http" {
   security_group_id = aws_security_group.victim.id
-  description       = "web desde mi ip"
+  description       = "ataques desde la ip publica de la atacante"
   ip_protocol       = "tcp"
   from_port         = 80
   to_port           = 80
-  cidr_ipv4         = var.admin_cidr
+  cidr_ipv4         = "${aws_eip.attacker.public_ip}/32"
 }
 
 resource "aws_vpc_security_group_egress_rule" "victim_https" {
@@ -93,12 +84,12 @@ resource "aws_vpc_security_group_egress_rule" "victim_agent" {
 }
 
 resource "aws_vpc_security_group_egress_rule" "attacker_http" {
-  security_group_id            = aws_security_group.attacker.id
-  description                  = "ataques web contra la victima"
-  ip_protocol                  = "tcp"
-  from_port                    = 80
-  to_port                      = 80
-  referenced_security_group_id = aws_security_group.victim.id
+  security_group_id = aws_security_group.attacker.id
+  description       = "ataques web contra la ip publica de la victima"
+  ip_protocol       = "tcp"
+  from_port         = 80
+  to_port           = 80
+  cidr_ipv4         = "${aws_eip.victim.public_ip}/32"
 }
 
 resource "aws_vpc_security_group_egress_rule" "attacker_https" {
