@@ -1,6 +1,19 @@
-# aqui expongo los datos que voy a necesitar en las siguientes fases.
-# tengo que sacar:
-# - el id de la vpc y el de la subred publica.
-# - los ids de los tres grupos de seguridad (manager, victima y atacante).
-# estos outputs los usaran las instancias ec2 que cree en la fase 2,
-# asi no tengo que copiar ids a mano entre ficheros.
+output "vpc_id" {
+  value = aws_vpc.main.id
+}
+
+output "public_subnet_id" {
+  value = aws_subnet.public.id
+}
+
+output "manager_sg_id" {
+  value = aws_security_group.manager.id
+}
+
+output "victim_sg_id" {
+  value = aws_security_group.victim.id
+}
+
+output "attacker_sg_id" {
+  value = aws_security_group.attacker.id
+}
