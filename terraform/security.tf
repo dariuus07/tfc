@@ -68,6 +68,11 @@ resource "aws_vpc_security_group_ingress_rule" "victim_http_attacker" {
   referenced_security_group_id = aws_security_group.attacker.id
 }
 
+# la victima solo acepta mi ip y no 0.0.0.0/0. es una web vulnerable a
+# proposito (lfi, xss, sqli) y abierta a internet la encontrarian escaneres
+# automaticos en minutos y la comprometerian de verdad, ademas el ruido ajeno
+# ensuciaria las medidas. sigue siendo realista: mi trafico entra por internet,
+# pasa por el igw y llega a la ip publica de la victima como el de un atacante
 resource "aws_vpc_security_group_ingress_rule" "victim_http_admin" {
   security_group_id = aws_security_group.victim.id
   description       = "web desde mi ip"
