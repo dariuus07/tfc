@@ -45,6 +45,9 @@ apt_get update
 
 curl -fsSLo ollama-install.sh https://ollama.com/install.sh
 sh ollama-install.sh
+# durante el arranque systemd esta en starting y el instalador no activa el servicio
+systemctl daemon-reload
+systemctl enable --now ollama
 
 # ollama escucha solo en 127.0.0.1:11434, los datos no salen de la maquina
 for _ in $(seq 1 30); do
