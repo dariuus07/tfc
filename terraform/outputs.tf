@@ -25,3 +25,11 @@ output "victim_public_ip" {
 output "attacker_public_ip" {
   value = aws_eip.attacker.public_ip
 }
+
+output "manager_instance_id" {
+  value = aws_instance.manager.id
+}
+
+output "manager_private_ip" {
+  value = aws_instance.manager.private_ip
+}

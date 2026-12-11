@@ -36,3 +36,20 @@ variable "public_subnet_cidr" {
     error_message = "public_subnet_cidr no es un cidr valido."
   }
 }
+
+variable "manager_instance_type" {
+  description = "tipo de instancia del manager, wazuh pide 4 vcpu y 8 gb y el modelo necesita unos 4 gb mas"
+  type        = string
+  default     = "t3.xlarge"
+}
+
+variable "manager_volume_size" {
+  description = "disco del manager en gb"
+  type        = number
+  default     = 50
+
+  validation {
+    condition     = var.manager_volume_size >= 50
+    error_message = "wazuh necesita al menos 50 gb de disco."
+  }
+}
