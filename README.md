@@ -18,16 +18,16 @@ y las credenciales fuera del código.
 
 ## Estado
 
-El proyecto está empezando. Lo construyo por fases y de momento solo está planteada la
-estructura de ficheros; el código de cada parte lo voy escribiendo yo según avanzo. Cada
-fichero lleva dentro un comentario con lo que tengo que poner ahí.
+Tengo escritas las fases 1 y 2: la red con sus grupos de seguridad y el servidor de
+análisis, que al arrancar instala solo Wazuh y Ollama. Lo siguiente es desplegarlo entero
+para probarlo antes de seguir con la fase 3.
 
 ## Fases
 
 1. Red y seguridad perimetral: la VPC, la subred, las rutas y los grupos de seguridad con
-   mínimo privilegio. Es en lo que estoy ahora.
+   mínimo privilegio. Hecha.
 2. Servidor de análisis: la instancia EC2 con Wazuh y el modelo local, las credenciales en
-   Parameter Store, IMDSv2 y permisos IAM mínimos.
+   Parameter Store, IMDSv2 y permisos IAM mínimos. Escrita, me falta probarla desplegada.
 3. Conexión y detección: el agente de Wazuh en los servidores vigilados y las reglas de
    detección de ataques web.
 4. Aviso inteligente: juntar la alerta con la respuesta del modelo local y mandarla por
@@ -45,17 +45,44 @@ pruebas, Python y Bash para los scripts, y la API de bots de Telegram para los a
 
 ## Estructura
 
-Por ahora:
-
-    terraform/    la infraestructura (de momento la fase 1)
+    terraform/          la infraestructura
+    scripts/manager/    instalación de Wazuh y Ollama en el manager
 
 Iré añadiendo carpetas para los scripts y la documentación según vaya avanzando.
 
 ## Uso
 
-Todavía no es desplegable. Cuando tenga la fase 1 escrita, el uso será el habitual de
-Terraform: entrar en `terraform/`, copiar `terraform.tfvars.example` a `terraform.tfvars`,
-rellenarlo con mis valores y lanzar `terraform init`, `terraform plan` y `terraform apply`.
+Hace falta Terraform 1.11 o superior, el AWS CLI con credenciales y el plugin de Session
+Manager. A las máquinas no se entra por SSH, todo va por Session Manager.
+
+    cd terraform
+    cp terraform.tfvars.example terraform.tfvars    # opcional, todo tiene valor por defecto
+    terraform init
+    terraform apply
+
+Terraform crea los parámetros de Telegram con un valor de relleno. Los de verdad los pongo
+yo a mano, así no pasan por Terraform ni por git:
+
+    aws ssm put-parameter --name /tfc/telegram/bot_token --type SecureString --overwrite --value 'TOKEN'
+    aws ssm put-parameter --name /tfc/telegram/chat_id --type SecureString --overwrite --value 'CHAT_ID'
+
+El manager tarda unos 15 o 20 minutos en instalarlo todo después de arrancar. Para seguir
+la instalación:
+
+    aws ssm start-session --target "$(terraform output -raw manager_instance_id)"
+    sudo tail -f /var/log/tfc-install.log
+
+La contraseña del usuario admin del dashboard se queda dentro del manager:
+
+    sudo tar -O -xf /root/tfc/wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt | grep -A1 "indexer_username: 'admin'"
+
+El dashboard no está abierto a internet, lo abro con un túnel desde mi ordenador y entro
+en https://localhost:8443 (el certificado es autofirmado y el navegador avisa):
+
+    aws ssm start-session --target "$(terraform output -raw manager_instance_id)" \
+      --document-name AWS-StartPortForwardingSession \
+      --parameters '{"portNumber":["443"],"localPortNumber":["8443"]}'
+
 Al terminar las pruebas, `terraform destroy` para no dejar nada encendido y no gastar.
 
 ## Autor
