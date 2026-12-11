@@ -1,5 +1,6 @@
 terraform {
-  required_version = ">= 1.5.0"
+  # 1.11 para poder usar value_wo en el token de telegram
+  required_version = ">= 1.11.0"
 
   required_providers {
     aws = {
